@@ -9,7 +9,6 @@ import {
 import { testManifest } from "./testing";
 
 const validManifest = testManifest({
-  id: "com.lightfern.csv",
   name: "CSV Viewer",
   permissions: ["files.read", "files.write"],
   contributes: {
@@ -22,7 +21,6 @@ const clone = (): PluginManifest => structuredClone(validManifest);
 describe("parseManifest", () => {
   it("accepts a valid manifest and returns it typed", () => {
     const manifest = parseManifest(validManifest);
-    expect(manifest.id).toBe("com.lightfern.csv");
     expect(manifest.contributes.views).toHaveLength(1);
   });
 
@@ -83,8 +81,9 @@ describe("safeParseManifest", () => {
     expect(message).toContain(needle);
   };
 
-  it("accepts a bare (non-dotted) id", () => {
-    expect(() => parseManifest({ ...clone(), id: "csv-viewer" })).not.toThrow();
+  it("accepts a manifest with or without an id", () => {
+    expect(() => parseManifest(clone())).not.toThrow();
+    expect(() => parseManifest({ ...clone(), id: "CSV Viewer" })).not.toThrow();
   });
 
   it("rejects a missing manifestVersion", () => {
@@ -97,15 +96,11 @@ describe("safeParseManifest", () => {
   });
 
   it("rejects a minor newer than the SDK's", () => {
-    expectErrorContaining({ ...clone(), manifestVersion: "3.4" }, "manifestVersion");
+    expectErrorContaining({ ...clone(), manifestVersion: "3.5" }, "manifestVersion");
   });
 
   it("rejects a decimal number", () => {
     expectErrorContaining({ ...clone(), manifestVersion: 2.1 }, "manifestVersion");
-  });
-
-  it("rejects an id that is not URL-safe", () => {
-    expectErrorContaining({ ...clone(), id: "CSV Viewer" }, "lowercase alphanumeric");
   });
 
   it("rejects a non-semver version", () => {

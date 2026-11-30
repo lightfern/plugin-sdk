@@ -14,11 +14,6 @@ import {
 import { validateMatchPattern } from "./match";
 import { validateNetworkPermission } from "./network";
 
-// A URL-safe identifier — the plugin is served from `lightfern-plugin://<id>/` and the id is
-// joined into its CSP header. Lowercase alphanumerics with `.`/`-` separators, e.g.
-// `csv-viewer` or `com.lightfern.csv`.
-const PLUGIN_ID = /^[a-z0-9][a-z0-9.-]*$/;
-
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 // Bare npm specifiers only. Deep imports are covered by the root package declaration
@@ -160,9 +155,7 @@ const manifestObjectSchema = z.object({
       message: `must be ${MANIFEST_VERSION.split(".")[0]}.x, no newer than ${MANIFEST_VERSION}`,
     }
   ),
-  id: z
-    .string()
-    .regex(PLUGIN_ID, "must be lowercase alphanumeric with '.' or '-' separators"),
+  id: z.string().optional(),
   name: z.string().min(1),
   version: z.string().regex(SEMVER, "must be a semantic version"),
   // A superRefine rather than record key/value schemas: Zod reports a bad record key

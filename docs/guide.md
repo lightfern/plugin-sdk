@@ -102,8 +102,7 @@ contents", and the code folder shows as one more row with a code icon. The code 
 moved out of its app folder, so moving the app keeps its code and data together.
 
 **Name the app folder for people.** The library and the home view's tab show its name, so give it a
-real name: `Recruiting`, not `recruiting-data`. The manifest's `id` stays a stable slug for the
-host.
+real name: `Recruiting`, not `recruiting-data`.
 
 A few more rules keep apps predictable and safe:
 
@@ -129,8 +128,7 @@ to write them. Concretely:
 
 ```json
 {
-  "manifestVersion": "3.3",
-  "id": "recruiting-ats",
+  "manifestVersion": "3.4",
   "name": "Recruiting ATS",
   "version": "1.0.0",
   "dependencies": { "react": "19.2.0", "react-dom": "19.2.0" },
@@ -144,11 +142,10 @@ to write them. Concretely:
 
 - `manifestVersion`: required. This is the SDK version your app is built against, and it covers the
   manifest format, the view and server APIs, the `lightfern:host` and `lightfern:server` imports,
-  and the `--lf-*` theme tokens. Use "3.3".
-- `id`, `name`, `version`: a URL-safe slug of lowercase letters, digits, `.` and `-`
-  (`recruiting-ats`, `com.acme.ats`) that is **unique across every app in the library** (two apps
-  sharing an `id` serve one bundle), a human-readable name, and a semver string (display metadata
-  only).
+  and the `--lf-*` theme tokens. Use "3.4".
+- `name`, `version`: a human-readable name and a semver string (display metadata only). Lightfern
+  identifies an app by its code folder, so a copy of an app is an app of its own. Before 3.4 a
+  manifest also named an `id`; Lightfern ignores it now.
 - `dependencies`: optional browser packages for views, keyed by package name with an **exact**
   version. Lightfern downloads and caches their esm.sh browser modules before serving them from the
   app's local origin; dependencies are not loaded from remote script URLs. Declare `react` and
@@ -355,7 +352,7 @@ throw if it hasn't resolved.
   name from `candidates/ada`, and pass that to server code, like `useQuery(candidates.steps, name)`.
   Never pass the route as a file path: see [Keeping an app secure](server.md#keeping-an-app-secure).
 - `ctx.homePath: string` is `""`, the path that opens the home view. Apps before 3.0 get their code
-  folder instead. `ctx.pluginId: string` is also available.
+  folder instead. `ctx.pluginId: string` is the code folder's file ID.
 - `ctx.currentUser` is the person using the view, as the app knows them:
   `{ id: string; name: string | null; email?: string | null; profilePictureUrl: string | null } | null`,
   the same as [`caller.user`](server.md#methods) in server code. The name, email and picture are set

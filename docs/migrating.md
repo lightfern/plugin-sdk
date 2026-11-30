@@ -9,10 +9,10 @@ older app to version 3 before you do anything else with it.
 
 - The app folder, the code folder and the data files. Data paths start from the app folder in both
   versions, so `candidates/ada.md` stays where it is. Don't move, rename or reformat data files.
-- `id`, `name`, `version`, `dependencies`, `network_permissions`, `styles.css`, `contributes.home`,
-  and `contributes.views` with their `match` patterns. Keeping the patterns keeps every file that
-  opened in a view opening there, so a moved app's routes stay file names like `candidates/ada.md`.
-  That's expected; only a new app names its routes for what they show.
+- `name`, `version`, `dependencies`, `network_permissions`, `styles.css`, `contributes.home`, and
+  `contributes.views` with their `match` patterns. Keeping the patterns keeps every file that opened
+  in a view opening there, so a moved app's routes stay file names like `candidates/ada.md`. That's
+  expected; only a new app names its routes for what they show.
 - `connect()`, `ctx.open`, `ctx.fileId`, `ctx.onPathChange`, `usePath()` and `useFileId()`. A view
   other than the home view gets the same `ctx.path` as before.
 - Views can still `fetch` from the origins in `network_permissions`. Server code can't.
@@ -61,7 +61,7 @@ older app to version 3 before you do anything else with it.
    starts from the app folder rather than the code folder. Write asset URLs (`src`, `href`, `url()`)
    from `/`, the code folder: `<img src="/logo.png">`. `ctx.open(ctx.homePath)` still opens the home
    view.
-5. **Update the manifest.** Set `"manifestVersion": "3.3"`, remove the `files.read`, `files.write`
+5. **Update the manifest.** Set `"manifestVersion": "3.4"`, remove the `files.read`, `files.write`
    and `multiplayer` permissions, and add `contributes.servers`.
 6. **Check it.** Render every view and read the console. Try each change the views make, and check
    the files it saves are the same as before.

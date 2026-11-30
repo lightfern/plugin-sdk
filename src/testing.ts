@@ -5,7 +5,6 @@ import { MANIFEST_VERSION } from "./manifest";
 export function testManifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
   return {
     manifestVersion: MANIFEST_VERSION,
-    id: "test-plugin",
     name: "Test plugin",
     version: "1.0.0",
     permissions: [],

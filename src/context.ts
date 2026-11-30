@@ -92,6 +92,7 @@ export interface MultiplayerApi {
 }
 
 export interface ViewContext {
+  /** The app's code folder's file ID. */
   readonly pluginId: string;
   /**
    * The person using the view, as the app knows them, the same as `caller.user` in server code:
