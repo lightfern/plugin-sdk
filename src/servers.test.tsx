@@ -57,28 +57,25 @@ function fakeHost(answer: (request: RpcRequest) => unknown = () => undefined) {
     },
     methods: () => port.sent.map((request) => request.method),
   };
-  // Answer the view's ready ping with the port, as the desktop does.
-  window.addEventListener(
-    "message",
-    () => {
-      const init = new MessageEvent("message", {
-        data: {
-          source: "lf-plugin-host",
-          type: "init",
-          context: {
-            pluginId: "crm",
-            path: "",
-            fileId: null,
-            homePath: "crm",
-            user: null,
-          },
+  // Answer the view's ready ping with the port, as the desktop does. It answers inside
+  // `postMessage` because jsdom delivers messages on `setImmediate`, which `settle` can overtake.
+  vi.spyOn(window, "postMessage").mockImplementation(() => {
+    const init = new MessageEvent("message", {
+      data: {
+        source: "lf-plugin-host",
+        type: "init",
+        context: {
+          pluginId: "crm",
+          path: "",
+          fileId: null,
+          homePath: "crm",
+          user: null,
         },
-      });
-      Object.defineProperty(init, "ports", { value: [port] });
-      window.dispatchEvent(init);
-    },
-    { once: true }
-  );
+      },
+    });
+    Object.defineProperty(init, "ports", { value: [port] });
+    window.dispatchEvent(init);
+  });
   return port;
 }
 
