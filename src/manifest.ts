@@ -18,7 +18,7 @@ export type PluginPermission = FilePermission | DevicePermission | "multiplayer"
 export type ManifestVersion = `${number}.${number}`;
 
 /** The contract version this SDK implements. See {@link PluginManifest.manifestVersion}. */
-export const MANIFEST_VERSION: ManifestVersion = "3.3";
+export const MANIFEST_VERSION: ManifestVersion = "3.4";
 
 /** A host on `supported` can run a plugin on the same major and the same or an older minor. */
 export function supportsManifestVersion(
@@ -123,8 +123,8 @@ export interface PluginManifest {
    * it broken. A plain number like `2` means `"2.0"`.
    */
   manifestVersion: ManifestVersion;
-  /** Stable, globally unique reverse-domain identifier. */
-  id: string;
+  /** @deprecated Ignored since 3.4: Lightfern identifies an app by its code folder. */
+  id?: string;
   name: string;
   /** Semantic version of the published plugin. */
   version: string;

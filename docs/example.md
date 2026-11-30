@@ -21,12 +21,11 @@ Recruiting/                         ← the app folder: name it for people; the 
 
 To run it, create a `Recruiting` folder in your library, copy `examples/recruiting-ats/` into it as
 `code`, and add a `candidates/` folder beside the code with a few markdown files. Each candidate
-file carries a `Stage:` line and some `- [ ]` interview steps. When you build your own app from it,
-give it its own `id`, since two apps with the same `id` run one copy of the code.
+file carries a `Stage:` line and some `- [ ]` interview steps.
 
 ## `manifest.json`
 
-The manifest uses `manifestVersion` `"3.3"` and pins exact React versions in `dependencies`. It has
+The manifest uses `manifestVersion` `"3.4"` and pins exact React versions in `dependencies`. It has
 a home view, one view that opens any route matching `candidates/*`, one server module, and the
 widget `candidate`, which takes the argument `name`. It asks for no permissions, because views reach
 the files through the server code. There's no `package.json` and no build config.

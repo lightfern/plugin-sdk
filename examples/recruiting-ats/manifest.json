@@ -1,6 +1,5 @@
 {
-  "manifestVersion": "3.3",
-  "id": "recruiting-ats",
+  "manifestVersion": "3.4",
   "name": "Recruiting ATS",
   "version": "1.0.0",
   "dependencies": { "react": "19.2.0", "react-dom": "19.2.0" },

@@ -33,7 +33,7 @@ export {
   manifestVersionSchema,
   type ParsedManifest,
   parseManifest,
-  requireWidgetsVersion,
+  requireFeatureVersions,
   safeParseManifest,
   widgetArgsSchema,
 } from "./manifestSchema";
