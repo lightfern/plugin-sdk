@@ -48,6 +48,8 @@ const homeViewSchema = z.object({
 // Widget and argument names travel in an address's hash, so they stay URL-safe as written.
 const WIDGET_NAME = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const WIDGETS_SINCE: ManifestVersion = "3.3";
+// Older hosts still require an `id`, so a manifest leaves it out only where they refuse to run it.
+const ID_OPTIONAL_SINCE: ManifestVersion = "3.4";
 
 const widgetArgSchema = z
   .object({
@@ -112,19 +114,21 @@ const widgetSchema = z.object({
 });
 
 /**
- * Refuses widgets in a manifest older than the version that brought them. A host that parses an
- * absent version, to explain it, applies this to its own copy of the schema; it skips that case.
+ * Refuses what a manifest older than the version that allowed it uses: widgets, or a missing `id`.
+ * A host that parses an absent version, to explain it, applies this to its own copy of the schema;
+ * it skips that case.
  */
-export function requireWidgetsVersion(
+export function requireFeatureVersions(
   manifest: {
     manifestVersion?: ManifestVersion;
+    id?: string;
     contributes: { widgets: readonly unknown[] };
   },
   ctx: z.RefinementCtx
 ): void {
   const version = manifest.manifestVersion;
+  if (version === undefined) return;
   if (
-    version !== undefined &&
     manifest.contributes.widgets.length > 0 &&
     !supportsManifestVersion(version, WIDGETS_SINCE)
   ) {
@@ -132,6 +136,16 @@ export function requireWidgetsVersion(
       code: "custom",
       message: `widgets need manifestVersion ${WIDGETS_SINCE} or newer`,
       path: ["contributes", "widgets"],
+    });
+  }
+  if (
+    manifest.id === undefined &&
+    !supportsManifestVersion(version, ID_OPTIONAL_SINCE)
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: `is required before manifestVersion ${ID_OPTIONAL_SINCE}`,
+      path: ["id"],
     });
   }
 }
@@ -207,7 +221,7 @@ const manifestObjectSchema = z.object({
   }),
 });
 
-export const manifestSchema = manifestObjectSchema.superRefine(requireWidgetsVersion);
+export const manifestSchema = manifestObjectSchema.superRefine(requireFeatureVersions);
 
 export type ParsedManifest = z.infer<typeof manifestSchema>;
 

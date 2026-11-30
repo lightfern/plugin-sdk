@@ -81,9 +81,19 @@ describe("safeParseManifest", () => {
     expect(message).toContain(needle);
   };
 
-  it("accepts a manifest with or without an id", () => {
-    expect(() => parseManifest(clone())).not.toThrow();
+  it("accepts any id, or none from 3.4", () => {
+    const { id: _id, ...withoutId } = clone();
+    expect(() => parseManifest(withoutId)).not.toThrow();
     expect(() => parseManifest({ ...clone(), id: "CSV Viewer" })).not.toThrow();
+  });
+
+  // Older hosts still require it, so leaving it out declares a version they refuse.
+  it("requires an id before 3.4", () => {
+    const { id: _id, ...withoutId } = clone();
+    expectErrorContaining(
+      { ...withoutId, manifestVersion: "3.3" },
+      "id: is required before manifestVersion 3.4"
+    );
   });
 
   it("rejects a missing manifestVersion", () => {

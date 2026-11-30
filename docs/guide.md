@@ -144,8 +144,8 @@ to write them. Concretely:
   manifest format, the view and server APIs, the `lightfern:host` and `lightfern:server` imports,
   and the `--lf-*` theme tokens. Use "3.4".
 - `name`, `version`: a human-readable name and a semver string (display metadata only). Lightfern
-  identifies an app by its code folder, so a copy of an app is an app of its own. Before 3.4 a
-  manifest also named an `id`; Lightfern ignores it now.
+  identifies an app by its code folder, so a copy of an app is an app of its own. A manifest
+  declaring a version before 3.4 must keep its `id`, which Lightfern now ignores.
 - `dependencies`: optional browser packages for views, keyed by package name with an **exact**
   version. Lightfern downloads and caches their esm.sh browser modules before serving them from the
   app's local origin; dependencies are not loaded from remote script URLs. Declare `react` and

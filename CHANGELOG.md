@@ -11,9 +11,10 @@ implements.
 
 `manifestVersion: "3.4"`.
 
-- The manifest's `id` is optional, and Lightfern ignores it. Lightfern identifies an app by its code
-  folder, so a copy of an app runs its own code instead of the original's. A later major removes the
-  field.
+- The manifest's `id` is optional from `"3.4"`, and Lightfern ignores it. Lightfern identifies an
+  app by its code folder, so a copy of an app runs its own code instead of the original's. A
+  manifest declaring an older version still needs `id`, because older Lightfern releases read it. A
+  later major removes the field.
 - `ctx.pluginId` is the code folder's file ID.
 
 ## [3.3.0] - 2026-11-20
