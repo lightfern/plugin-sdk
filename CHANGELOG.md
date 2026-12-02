@@ -7,6 +7,11 @@ implements.
 
 ## [Unreleased]
 
+## [3.4.2] - 2026-12-03
+
+- Views get storage of their own: `localStorage`, `sessionStorage`, IndexedDB and the Cache API
+  work. See [Storage](docs/sandbox.md#storage).
+
 ## [3.4.1] - 2026-12-03
 
 - The server guide says which file and folder names `write` and `move` refuse: names some device
