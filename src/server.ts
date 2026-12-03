@@ -42,7 +42,8 @@ export interface Caller {
 /**
  * The app's files, as `ctx.files` was in views before 3.0. Paths are relative to the app's folder.
  * A path can't leave it or have a dot-prefixed part, and writes, moves and deletes in a code folder,
- * of a `manifest.json` or under `node_modules` are refused.
+ * of a `manifest.json` or under `node_modules` are refused. `write` and `move` throw for a path with a
+ * name some device couldn't save, such as one with a `:` or ending in a dot (see docs/server.md).
  *
  * Writes, moves and deletes made during a call apply when the method returns, and not at all if it
  * throws. Reads later in the same call see them. A call can't move a file it changed, or change a

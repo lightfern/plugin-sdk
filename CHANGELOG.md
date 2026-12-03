@@ -7,6 +7,11 @@ implements.
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-03
+
+- The server guide says which file and folder names `write` and `move` refuse: names some device
+  couldn't save, such as one with a `:` or ending in a dot.
+
 ## [3.4.0] - 2026-11-30
 
 `manifestVersion: "3.4"`.
