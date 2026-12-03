@@ -217,6 +217,14 @@ interface Files {
   this server or room can see. If another server, room or device creates the same path first, the
   library refuses the save a moment later and the whole call's changes are lost, after the call
   replied. Name new files so that can't happen, for example with `crypto.randomUUID()`.
+- `write` throws if any name in its path is one some device couldn't save, and so does `move` for
+  its destination. The rules are close to Windows', even where macOS and Linux are looser. A name
+  can't contain `\ / : * ? " < > |` or control characters, can't end with a dot or a space, can't be
+  over 200 bytes of UTF-8, and can't be a name Windows reserves (`CON`, `PRN`, `AUX`, `NUL`,
+  `COM1`–`COM9`, `LPT1`–`LPT9`) in any letter case, with or without an extension.
+- The call fails even if your code catches that error, and the person sees a generic failure. So
+  clean a name that comes from what someone typed before you write it, or throw a `UserError` that
+  says what's wrong. Leave colons out of times: `new Date().toISOString().replaceAll(":", "-")`.
 - Save data as compact JSON (`JSON.stringify(data)`, no indent).
 - People who can edit the app's files can still change them directly, as Lightfern's assistant does.
   Don't assume a file is exactly as your code last left it; parse it defensively.
