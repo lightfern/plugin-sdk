@@ -259,7 +259,8 @@ What that means for your code:
 
 - Within one server or room, calls run at the same time. A call whose changes build on a file
   another call changed while it ran runs again on the new version, so read, check, write is safe
-  there. Since a call can run twice, don't count on a field it changes changing only once.
+  there. Since a call can run twice, don't count on a field it changes changing only once. A call
+  that made a request is the exception: see [Secrets and network](#secrets-and-network).
 - Across servers, rooms and other writers, nothing checks again what a call read. Two private
   servers can each check a rule and both save, breaking it: two people each taking the last seat, or
   prices that must add up to 100. Keep a rule like that inside one room.
@@ -369,6 +370,9 @@ const response = await fetch("https://api.openai.com/v1/responses", {
 - A file write or a message to views that contains a secret's value is refused, and the call fails.
   The value is removed from the console. This catches mistakes; it can't recognise a value the code
   has changed, so return only the parts of a response the view needs.
+- A call that made a request never runs again, so a service never gets it twice. If a file the call
+  read changed before it finished, the call fails and saves nothing. Make the request first, then
+  read the files the call changes.
 - Views never get secrets. Call a service that needs one from server code.
 
 ## Limits
