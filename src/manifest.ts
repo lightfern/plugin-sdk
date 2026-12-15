@@ -18,7 +18,7 @@ export type PluginPermission = FilePermission | DevicePermission | "multiplayer"
 export type ManifestVersion = `${number}.${number}`;
 
 /** The contract version this SDK implements. See {@link PluginManifest.manifestVersion}. */
-export const MANIFEST_VERSION: ManifestVersion = "3.4";
+export const MANIFEST_VERSION: ManifestVersion = "3.5";
 
 /** A host on `supported` can run a plugin on the same major and the same or an older minor. */
 export function supportsManifestVersion(
@@ -136,11 +136,16 @@ export interface PluginManifest {
   /** Capabilities the views use. May be omitted since 2.1; the schema defaults it to `[]`. */
   permissions?: PluginPermission[];
   /**
-   * Allowed network origins. May be omitted; the schema defaults it to `[]`. An entry is
-   * an `https://` origin, optionally with a `*.` subdomain wildcard (see
+   * Origins views and server code may reach. May be omitted; the schema defaults it to `[]`. An
+   * entry is an `https://` origin, optionally with a `*.` subdomain wildcard (see
    * validateNetworkPermission).
    */
   network_permissions?: string[];
+  /**
+   * Secrets the server code reads from `ctx.secrets`, by name, like `OPENAI_API_KEY`. Names only:
+   * people set the values in Lightfern. Since 3.5.
+   */
+  secrets?: Record<string, { description?: string }>;
   contributes: PluginContributions;
 }
 

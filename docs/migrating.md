@@ -15,7 +15,8 @@ older app to version 3 before you do anything else with it.
   expected; only a new app names its routes for what they show.
 - `connect()`, `ctx.open`, `ctx.fileId`, `ctx.onPathChange`, `usePath()` and `useFileId()`. A view
   other than the home view gets the same `ctx.path` as before.
-- Views can still `fetch` from the origins in `network_permissions`. Server code can't.
+- Views can still `fetch` from the origins in `network_permissions`. From "3.5" server code can too,
+  with [secrets](server.md#secrets-and-network) for services that need a key.
 
 ## What changes
 
@@ -61,7 +62,7 @@ older app to version 3 before you do anything else with it.
    starts from the app folder rather than the code folder. Write asset URLs (`src`, `href`, `url()`)
    from `/`, the code folder: `<img src="/logo.png">`. `ctx.open(ctx.homePath)` still opens the home
    view.
-5. **Update the manifest.** Set `"manifestVersion": "3.4"`, remove the `files.read`, `files.write`
+5. **Update the manifest.** Set `"manifestVersion": "3.5"`, remove the `files.read`, `files.write`
    and `multiplayer` permissions, and add `contributes.servers`.
 6. **Check it.** Render every view and read the console. Try each change the views make, and check
    the files it saves are the same as before.

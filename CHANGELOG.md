@@ -7,6 +7,15 @@ implements.
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-15
+
+`manifestVersion: "3.5"`.
+
+- Server code can `fetch` from the origins in `network_permissions`.
+- An app lists the API keys and other secrets its server code needs under `secrets`, by name, and
+  reads them from `ctx.secrets`. People set the values in Lightfern. See
+  [Secrets and network](docs/server.md#secrets-and-network).
+
 ## [3.4.2] - 2026-12-15
 
 - The sandbox guide says how a view keeps a sideways trackpad swipe, which otherwise goes Back or
