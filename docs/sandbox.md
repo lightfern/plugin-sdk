@@ -54,6 +54,13 @@ default browser. On a link, they open a new tab.
 On desktop, a key your view doesn't handle reaches Lightfern, so its shortcuts keep working. Call
 `event.preventDefault()` to keep a key for your view.
 
+## Trackpad swipes
+
+In the Mac app, a two-finger sideways swipe your view doesn't use goes Back or Forward in the tab.
+Content that scrolls sideways keeps the swipe until it reaches its edge. If your view handles
+`wheel` itself, to pan a canvas for example, call `event.preventDefault()` on each event it uses to
+keep the swipe. This works in React's `onWheel` too.
+
 ## Text selection
 
 On desktop, text selected in a view is offered to Lightfern's assistant as context. Use

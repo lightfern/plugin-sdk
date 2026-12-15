@@ -7,6 +7,12 @@ implements.
 
 ## [Unreleased]
 
+## [3.4.2] - 2026-12-15
+
+- The sandbox guide says how a view keeps a sideways trackpad swipe, which otherwise goes Back or
+  Forward: call `event.preventDefault()` on `wheel`. See
+  [Trackpad swipes](docs/sandbox.md#trackpad-swipes).
+
 ## [3.4.1] - 2026-12-03
 
 - The server guide says which file and folder names `write` and `move` refuse: names some device
