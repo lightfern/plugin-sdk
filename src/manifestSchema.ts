@@ -252,13 +252,12 @@ const manifestObjectSchema = z.object({
   }),
 });
 
-export const manifestSchema = manifestObjectSchema.superRefine(requireFeatureVersions);
+// `satisfies` guarantees the schema's output matches the on-disk type.
+export const manifestSchema = manifestObjectSchema.superRefine(
+  requireFeatureVersions
+) satisfies z.ZodType<PluginManifest>;
 
 export type ParsedManifest = z.infer<typeof manifestSchema>;
-
-// A compile-time guarantee that the schema's output matches the on-disk type.
-const _typeCheck: ParsedManifest extends PluginManifest ? true : never = true;
- _typeCheck;
 
 export function parseManifest(input: unknown): PluginManifest {
   return manifestSchema.parse(input);
