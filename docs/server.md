@@ -373,6 +373,9 @@ const response = await fetch("https://api.openai.com/v1/responses", {
 - A call that made a request never runs again, so a service never gets it twice. If a file the call
   read changed before it finished, the call fails and saves nothing. Make the request first, then
   read the files the call changes.
+- A request carries the headers you give it, and `User-Agent: Lightfern` unless you set your own.
+- `fetch` throws for options only browsers have: `redirect: "error"`, `integrity`, and any `cache`
+  but `no-store` and `no-cache`. Use `redirect: "manual"` to stop at a redirect.
 - Views never get secrets. Call a service that needs one from server code.
 
 ## Limits
