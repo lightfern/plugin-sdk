@@ -7,6 +7,11 @@ implements.
 
 ## [Unreleased]
 
+## [3.4.3] - 2026-12-15
+
+- Views get storage of their own: `localStorage`, `sessionStorage`, IndexedDB and the Cache API
+  work. See [Storage](docs/sandbox.md#storage).
+
 ## [3.4.2] - 2026-12-15
 
 - The sandbox guide says how a view keeps a sideways trackpad swipe, which otherwise goes Back or
