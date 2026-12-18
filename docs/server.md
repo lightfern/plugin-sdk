@@ -259,7 +259,8 @@ What that means for your code:
 
 - Within one server or room, calls run at the same time. A call whose changes build on a file
   another call changed while it ran runs again on the new version, so read, check, write is safe
-  there. Since a call can run twice, don't count on a field it changes changing only once.
+  there. Since a call can run twice, don't count on a field it changes changing only once. A call
+  that made a request is the exception: see [Secrets and network](#secrets-and-network).
 - Across servers, rooms and other writers, nothing checks again what a call read. Two private
   servers can each check a rule and both save, breaking it: two people each taking the last seat, or
   prices that must add up to 100. Keep a rule like that inside one room.
@@ -331,9 +332,56 @@ Module-level variables (`const cache = new Map()` outside the class) may be shar
 and room running the same server code, including other people's copies of the same app, so never
 keep anyone's data there.
 
+## Secrets and network
+
+From `manifestVersion` "3.5", server code can call outside services with `fetch`. List each origin
+in `network_permissions`, and each API key, token or other secret the code needs in `secrets`, by
+name:
+
+```json
+"network_permissions": ["https://api.openai.com"],
+"secrets": {
+  "OPENAI_API_KEY": { "description": "Writes the summaries" }
+}
+```
+
+```ts
+const response = await fetch("https://api.openai.com/v1/responses", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${this.ctx.secrets.OPENAI_API_KEY}`,
+  },
+  body: JSON.stringify({ model, input }),
+});
+```
+
+- Names are uppercase letters, digits and underscores. The `description` is optional and tells the
+  person what the secret is for.
+- Never put a value in the manifest, the code or the app's files, and never build a form that asks
+  for one: everyone who has the app would get it. Lightfern asks each person for their own values
+  before the app's server code runs on their device. A published app uses the values set on its
+  Secrets screen.
+- `ctx.secrets.NAME` is the plain value, so it works in a header, a query string, a signature or a
+  library. Service account JSON is a string too: `JSON.parse` it.
+- Reading a secret that isn't set throws, and the call fails saying which one.
+- Read secrets inside the call that uses them. Don't keep them in fields or module-level variables:
+  they can be replaced at any time.
+- A file write or a message to views that contains a secret's value is refused, and the call fails.
+  The value is removed from the console. This catches mistakes; it can't recognise a value the code
+  has changed, so return only the parts of a response the view needs.
+- A call that made a request never runs again, so a service never gets it twice. If a file the call
+  read changed before it finished, the call fails and saves nothing. Make the request first, then
+  read the files the call changes.
+- A request carries the headers you give it, and `User-Agent: Lightfern` unless you set your own.
+- `fetch` throws for options only browsers have: `redirect: "error"`, `integrity`, and any `cache`
+  but `no-store` and `no-cache`. Use `redirect: "manual"` to stop at a redirect.
+- Views never get secrets. Call a service that needs one from server code.
+
 ## Limits
 
-- No network: `fetch` fails.
+- `fetch` reaches only the origins in `network_permissions`, and follows a redirect only to one of
+  them. See [Secrets and network](#secrets-and-network).
 - No timers: `setTimeout`, `setInterval` and `scheduler.wait` throw. A server can't act on its own,
   only when a view calls it.
 - About one second of CPU per call. A call that loops forever fails, and the server keeps handling

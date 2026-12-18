@@ -50,6 +50,8 @@ const WIDGET_NAME = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const WIDGETS_SINCE: ManifestVersion = "3.3";
 // Older hosts still require an `id`, so a manifest leaves it out only where they refuse to run it.
 const ID_OPTIONAL_SINCE: ManifestVersion = "3.4";
+const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/;
+const SECRETS_SINCE: ManifestVersion = "3.5";
 
 const widgetArgSchema = z
   .object({
@@ -114,14 +116,15 @@ const widgetSchema = z.object({
 });
 
 /**
- * Refuses what a manifest older than the version that allowed it uses: widgets, or a missing `id`.
- * A host that parses an absent version, to explain it, applies this to its own copy of the schema;
- * it skips that case.
+ * Refuses what a manifest older than the version that allowed it uses: widgets, secrets, or a
+ * missing `id`. A host that parses an absent version, to explain it, applies this to its own copy of
+ * the schema; it skips that case.
  */
 export function requireFeatureVersions(
   manifest: {
     manifestVersion?: ManifestVersion;
     id?: string;
+    secrets: Record<string, unknown>;
     contributes: { widgets: readonly unknown[] };
   },
   ctx: z.RefinementCtx
@@ -136,6 +139,16 @@ export function requireFeatureVersions(
       code: "custom",
       message: `widgets need manifestVersion ${WIDGETS_SINCE} or newer`,
       path: ["contributes", "widgets"],
+    });
+  }
+  if (
+    Object.keys(manifest.secrets).length > 0 &&
+    !supportsManifestVersion(version, SECRETS_SINCE)
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: `need manifestVersion ${SECRETS_SINCE} or newer`,
+      path: ["secrets"],
     });
   }
   if (
@@ -204,6 +217,24 @@ const manifestObjectSchema = z.object({
       })
     )
     .default([]),
+  secrets: z
+    .record(
+      z.string(),
+      // Strict, so a value pasted into the manifest is refused rather than shared with the app.
+      z.object({ description: z.string().min(1).optional() }).strict()
+    )
+    .default({})
+    .superRefine((secrets, ctx) => {
+      for (const name of Object.keys(secrets)) {
+        if (SECRET_NAME.test(name)) continue;
+        ctx.addIssue({
+          code: "custom",
+          message:
+            "must be uppercase letters, digits and '_', starting with a letter, like OPENAI_API_KEY",
+          path: [name],
+        });
+      }
+    }),
   contributes: z.object({
     views: z.array(viewSchema).default([]),
     home: homeViewSchema.optional(),
@@ -221,13 +252,12 @@ const manifestObjectSchema = z.object({
   }),
 });
 
-export const manifestSchema = manifestObjectSchema.superRefine(requireFeatureVersions);
+// `satisfies` guarantees the schema's output matches the on-disk type.
+export const manifestSchema = manifestObjectSchema.superRefine(
+  requireFeatureVersions
+) satisfies z.ZodType<PluginManifest>;
 
 export type ParsedManifest = z.infer<typeof manifestSchema>;
-
-// A compile-time guarantee that the schema's output matches the on-disk type.
-const _typeCheck: ParsedManifest extends PluginManifest ? true : never = true;
-void _typeCheck;
 
 export function parseManifest(input: unknown): PluginManifest {
   return manifestSchema.parse(input);

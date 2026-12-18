@@ -96,6 +96,33 @@ describe("safeParseManifest", () => {
     );
   });
 
+  it("accepts secrets named in capitals, and defaults them to none", () => {
+    const secrets = {
+      OPENAI_API_KEY: { description: "Writes summaries" },
+      GCP_SA_2: {},
+    };
+    expect(parseManifest({ ...clone(), secrets }).secrets).toEqual(secrets);
+    expect(parseManifest(clone()).secrets).toEqual({});
+  });
+
+  it.each(["openai-key", "2ND_KEY", "_KEY"])("rejects a secret named %s", (name) => {
+    expectErrorContaining({ ...clone(), secrets: { [name]: {} } }, `secrets.${name}`);
+  });
+
+  it("rejects a secret's value, which everyone with the app would get", () => {
+    expectErrorContaining(
+      { ...clone(), secrets: { API_KEY: { value: "sk-123" } } },
+      "secrets.API_KEY"
+    );
+  });
+
+  it("requires 3.5 for secrets", () => {
+    expectErrorContaining(
+      { ...clone(), manifestVersion: "3.4", secrets: { API_KEY: {} } },
+      "secrets: need manifestVersion 3.5 or newer"
+    );
+  });
+
   it("rejects a missing manifestVersion", () => {
     const { manifestVersion: _omitted, ...bare } = clone();
     expectErrorContaining(bare, "manifestVersion");
@@ -106,7 +133,7 @@ describe("safeParseManifest", () => {
   });
 
   it("rejects a minor newer than the SDK's", () => {
-    expectErrorContaining({ ...clone(), manifestVersion: "3.5" }, "manifestVersion");
+    expectErrorContaining({ ...clone(), manifestVersion: "3.6" }, "manifestVersion");
   });
 
   it("rejects a decimal number", () => {

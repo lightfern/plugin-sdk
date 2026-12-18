@@ -128,7 +128,7 @@ to write them. Concretely:
 
 ```json
 {
-  "manifestVersion": "3.4",
+  "manifestVersion": "3.5",
   "name": "Recruiting ATS",
   "version": "1.0.0",
   "dependencies": { "react": "19.2.0", "react-dom": "19.2.0" },
@@ -142,7 +142,7 @@ to write them. Concretely:
 
 - `manifestVersion`: required. This is the SDK version your app is built against, and it covers the
   manifest format, the view and server APIs, the `lightfern:host` and `lightfern:server` imports,
-  and the `--lf-*` theme tokens. Use "3.4".
+  and the `--lf-*` theme tokens. Use "3.5".
 - `name`, `version`: a human-readable name and a semver string (display metadata only). Lightfern
   identifies an app by its code folder, so a copy of an app is an app of its own. A manifest
   declaring a version before 3.4 must keep its `id`, which Lightfern now ignores.
@@ -156,13 +156,15 @@ to write them. Concretely:
   [Camera and microphone](sandbox.md#camera-and-microphone)), when a view uses them. Using an
   undeclared capability fails. Views reach files and rooms through server code, which needs no
   permission.
-- `network_permissions`: optional; allowed network origins for views, empty by default. An entry is
-  an `https://` origin, optionally with a `*.` subdomain wildcard: `https://api.example.com`,
-  `https://*.example.com` (matches subdomains only, not `example.com` itself). No paths, no
-  `http://`, no `ws(s)://`. A declared origin can serve fetch/XHR data and non-code image, font, and
-  media assets. It does not permit remote JavaScript or worker URLs. A view can run code from a blob
-  worker, so never turn fetched content into worker code; see
+- `network_permissions`: optional; allowed network origins for views and server code, empty by
+  default. An entry is an `https://` origin, optionally with a `*.` subdomain wildcard:
+  `https://api.example.com`, `https://*.example.com` (matches subdomains only, not `example.com`
+  itself). No paths, no `http://`, no `ws(s)://`. A declared origin can serve fetch/XHR data and
+  non-code image, font, and media assets. It does not permit remote JavaScript or worker URLs. A
+  view can run code from a blob worker, so never turn fetched content into worker code; see
   [The sandbox](sandbox.md#background-workers).
+- `secrets`: optional; the names of the API keys and other secrets server code needs, never their
+  values. See [Secrets and network](server.md#secrets-and-network).
 - `contributes.home`: the app's home view (see [Home views](#home-views)). Optional, but it's the
   usual reason to build an app.
 - `contributes.views`: the other views, each routed by a `match` pattern (see

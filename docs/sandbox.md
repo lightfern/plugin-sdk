@@ -20,8 +20,8 @@ APIs work as in any web page, except for what's below.
 
 `fetch` reaches only the origins in `network_permissions`. The frame has an opaque origin, so its
 requests send `Origin: null` and no cookies. An API must allow cross-origin requests: most built for
-browsers do, and some, like Notion's, don't. Authenticate with a token the app holds, such as a key
-the person pasted into its settings.
+browsers do, and some, like Notion's, don't. Call a service that needs an API key from server code,
+which keeps the key out of the view; see [Secrets and network](server.md#secrets-and-network).
 
 ## Background workers
 

@@ -65,6 +65,12 @@ export interface Files {
 export interface ServerContext {
   readonly files: Files;
   /**
+   * The app's secrets, by the names its manifest lists under `secrets`. Each is the plain value.
+   * Reading one that isn't set, or that the manifest doesn't list, throws. Don't keep a value
+   * outside the call: it can be replaced at any time.
+   */
+  readonly secrets: Readonly<Record<string, string>>;
+  /**
    * Send `data` to every view connected to this server, through their `onMessage`. Nothing keeps
    * it. A call's messages go out once its file changes are saved, and not at all if it throws. A
    * private server only ever has one view; in a room this reaches everyone, so keep anything

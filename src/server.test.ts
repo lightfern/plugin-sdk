@@ -10,6 +10,11 @@ describe("query", () => {
         this.prefix + stage,
       ]);
       async move() {}
+      async ask(_caller: Caller) {
+        return fetch("https://api.openai.com/v1/models", {
+          headers: { Authorization: `Bearer ${this.ctx.secrets.OPENAI_API_KEY}` },
+        });
+      }
     }
     const crm = new Crm();
     const marked = (fn: object) => Symbol.for("lightfern.query") in fn;
